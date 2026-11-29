@@ -35,6 +35,7 @@ Writing and learning:
 - **ps-jira-writing-style** — Writes Jira comments and updates in the user's internal team style while preserving technical wording.
 - **ps-simple-short-analogy** — Answers a problem with one short everyday analogy instead of a detailed breakdown.
 - **create-interactive-lesson** (`skills/ps-create-interactive-lesson/`) — Creates one self-contained interactive HTML lesson on a programming topic for senior interview prep.
+- **ps-cv-tailor** — Tailors a final CV to one job offer with at most 5 keyword edits (rename, reorder, add to Skills); a checker rejects words found in neither the CV nor the offer.
 - **rs-onboarding-pages-docs** — Turns screenshots, rollout notes, and implementation evidence into onboarding-focused static documentation pages.
 
 ### `scripts/`
