@@ -33,7 +33,7 @@ Issue workflow:
 - **ps-swarm-issue-delivery** — Delivers `Ready` GitHub issues through `swarm-orchestrator` with reviewed plans, PR review mode, and proof-based closure.
 
 Writing and learning:
-- **create-interactive-lesson** (`skills/ps-create-interactive-lesson/`) — Creates one self-contained interactive HTML lesson on a programming topic for senior interview prep.
+- **ps-create-interactive-lesson** — Creates one self-contained interactive HTML lesson on a programming topic for senior interview prep.
 - **ps-cv-tailor** — Tailors a final CV to one job offer with at most 5 keyword edits (rename, reorder, add to Skills); a checker rejects words found in neither the CV nor the offer.
 - **ps-expert-panel** — Top-5 debate on an open question: Claude's list, the user's list, then a blind Haiku/Sonnet/Opus panel scores the merged items. User-invoked.
 - **ps-jira-writing-style** — Writes Jira comments and updates in the user's internal team style while preserving technical wording.

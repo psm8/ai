@@ -1,5 +1,5 @@
 ---
-name: create-interactive-lesson
+name: ps-create-interactive-lesson
 description: Create one self-contained interactive HTML lesson on a programming topic for senior interview prep. Use when the user asks for an interactive lesson, HTML lesson, interview drill, or first-principles deep-dive on a language, framework, concurrency model, or API.
 argument-hint: "Topic (e.g. class loading, HTTP caching, transaction isolation), optional level / language / source"
 ---
