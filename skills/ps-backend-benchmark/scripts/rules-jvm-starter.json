@@ -1,0 +1,21 @@
+{
+ "anywhere": [
+  ["metrics endpoint auth (bench artefact?)", ["BCrypt"]]
+ ],
+ "leaf": [
+  ["GC", ["G1", "GCTask", "PSScavenge", "PSParallel", "ParNew", "CMSCollector", "WorkGang", "GangWorker", "ConcurrentMark", "_gc_", "Scavenge", "MarkSweep", "ZGC", "ShenandoahHeap"]],
+  ["JIT compiler", ["CompileBroker", "C2Compiler", "Compile::", "Compilation::", "PhaseIdealLoop", "PhaseChaitin", "PhaseIterGVN", "LinearScan", "GraphBuilder", "CompilerThread"]],
+  ["thread create/exit", ["Thread.start0", "JVM_StartThread", "pthread_create", "JavaThread::prepare", "JavaThread::exit", "Threads::remove", "os::create_thread", "ThreadsSMRSupport", "stack_guard_pages"]],
+  ["thread handoff (park/unpark)", ["Unsafe.park", "Unsafe.unpark", "LockSupport.park", "LockSupport.unpark", "pthread_cond_signal", "pthread_cond_wait", "pthread_cond_timedwait"]],
+  ["checksum/crypto", ["java.util.zip.CRC32", "Checksum", "javax.crypto", "sun.security"]],
+  ["XML", ["javax.xml.", "jakarta.xml.", "com.sun.xml.", "com.sun.org.apache.xerces", "org.glassfish.jaxb", "org.apache.xerces", "com.ctc.wstx", "dataformat.xml", "XMLStream", ".jaxb."]],
+  ["JSON", ["com.fasterxml.jackson", "com.google.gson", "jakarta.json"]],
+  ["logging", ["ch.qos.logback", "org.apache.log4j", "org.apache.logging", "org.jboss.logmanager", "java.util.logging", "org.slf4j"]],
+  ["database", ["oracle.jdbc", "org.postgresql", "com.mysql", "org.hibernate", "org.eclipse.persistence", "com.zaxxer.hikari", "org.jboss.jca"]],
+  ["EJB/remoting/serialization", ["org.jboss.remoting", "org.jboss.ejb", "org.jboss.marshalling", "org.wildfly.httpclient", "java.io.ObjectOutputStream", "java.io.ObjectInputStream", "org.jboss.invocation", "org.jboss.as.ejb3", "org.jboss.weld"]],
+  ["HTTP client", ["org.apache.hc.", "org.apache.http.", "java.net.http", "jdk.internal.net.http", "okhttp3", "org.springframework.web.client", "reactor.netty.http.client"]],
+  ["virtual threads/scheduler", ["java.lang.VirtualThread", "jdk.internal.vm.Continuation", "ForkJoinPool", "ForkJoinWorkerThread"]],
+  ["framework (Spring/resilience4j)", ["org.springframework", "io.github.resilience4j"]],
+  ["network I/O", ["io.netty.", "org.jboss.netty.", "sun.nio.ch.", "sun_nio_ch", "SocketDispatcher", "org.xnio.", "io.undertow.", "epoll", "Net::"]]
+ ]
+}

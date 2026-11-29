@@ -12,7 +12,7 @@ Install the skills this orchestrator delegates to:
 
 ```
 npx skills add psm8/ai@ps-contribution-critique -g -y
-npx skills add psm8/ai@ps-solid -g -y
+npx skills add psm8/solid-skills@ps-solid -g -y
 npx skills add b4r7x/agent-skills@anti-slop -g -y
 ```
 
