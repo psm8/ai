@@ -1,83 +1,89 @@
 ---
 name: ps-autoloop
-description: >
-  Picks up open unclaimed issues from a repo, bundles related ones, and runs them in parallel using subagents.
-  Use when the user wants to clear a backlog of issues, work through open issues in a repo, or hand off issue implementation to agents.
-  Bundles connected issues into one branch/MR, parallels independent ones. Uses ps-solid-agent for extensive coding and ps-contribution-critique before MR.
-argument-hint: Which repo to work on, and optionally which issues or areas to focus on
+description: Works through the ready tickets of an OpenSpec change (or a filtered issue list) as stacked PRs, each passing a code-review plus anti-slop review gate.
+argument-hint: Repo, OpenSpec change or issue filter, and an optional time budget ("8 hours", "quick prototype")
+disable-model-invocation: true
 ---
 
 # ps-autoloop
 
-## Prerequisites
+Implement tickets one at a time, test first, and open one PR per ticket. A ticket ships only through the **gate**: `code-review` and `ps-anti-ai-slop-code-review` both report zero **blocking** findings and the repo's check command is green.
 
-- `gh` or gitlab mcp installed and authenticated
-- `git` installed and authenticated
-- `ps-solid-agent` available for extensive coding
-- `ps-contribution-critique` available for pre-MR review
+Needs: the `ps-solid-agent` agent (`~/.claude/agents/`, not in this repo), `code-review` and `retro` from mattpocock/skills, `ps-anti-ai-slop-code-review` and its prerequisites, `gh` or a GitLab MCP, and the `openspec` CLI for OpenSpec changes.
 
-## Quick start
+Leading words:
 
-- Orchestrates: pick issues → bundle related ones → parallel independent ones → implement → review → commit → MR → comment.
+- **change**: one OpenSpec change (`openspec/changes/<name>/`) or, without OpenSpec, the issue set the user named.
+- **frontier**: open tickets whose blockers all have a gated PR, and that nobody else has claimed. Tickets claimed by your own identity are resumable.
+- **gate**: the review round above. **Round**: one pass of both reviewers plus the fixes.
+- **check command**: what the repo calls "done" (AGENTS.md, CI workflow, or the build's verify target).
 
-## Non-negotiable rules
+## Before the first ticket
 
-1. Never claim an issue with an assignee or "working on this" comment.
-2. Follow DDD — bounded contexts, aggregates, domain language from docs and code.
-3. Test frequently. Not all-code-then-once-at-end.
-4. Run `ps-contribution-critique` before MR.
-5. Detect and follow agentic harness hooks and git hooks before committing. Read them upfront and satisfy their requirements.
-6. Conventional commits.
-7. Sum up in MR description + issue comment.
+1. Read `AGENTS.md`, `docs/agents/issue-tracker.md`, the coding-standards file, git hooks (`core.hooksPath`, `.githooks/`, `.husky/`), harness hooks, and the CI workflow. Learn the check command.
+2. With OpenSpec: run `openspec instructions apply --change <name> --json`. Stop if it is `blocked` or `all_done`, or if `tasks.md` has no `#<ticket>` lines: the human "go" on the tickets has not happened. Never run grilling, propose, update-change or archive yourself.
+3. Read every ticket of the change: `Blocked by`, status, assignee, linked PRs, comments. A ticket is **claimed** when it has an assignee, `Status: claimed`, a "working on it" comment, or an open PR that is not yours. Skip claimed tickets.
+4. If the change directory or tracked ticket files are untracked or dirty, commit them to the change branch first, so worktrees see them. Local tracker files that git ignores on purpose are written in the main working tree.
+5. Set the budget (see **Time**) and write the plan in chat: frontier, stacks, budget. Then start without waiting.
 
-## Workflow
+## Stacks
 
-1. List open issues. Filter: skip if assignee exists or comment claims work in progress.
-2. Bundle related issues. Group issues that touch the same area/feature into one branch and MR. Keep independent issues on separate branches — they run in parallel.
-3. For each bundle or independent issue: read issue body, acceptance criteria, linked context. Read `AGENTS.md`, `README.md`, `CONTEXT.md`, `docs/adr/`, existing code for domain language.
-4. Detect agentic harness hooks and git hooks. Harness hooks are lifecycle hooks registered by plugins that intercept the agent at `preToolUse`, `subagentStop`, `sessionStart`, etc. Git hooks are in `.githooks/`, `.husky/`, or `core.hooksPath`. Scan both, read their requirements, and satisfy them before committing.
-5. Branch: `<type>/<issue-1name>-<issue-2name>-<brief-desc>` where type is `feat|fix|misc|docs|refactor|test|chore`. E.g. `feat/issue-42-add-user-api`, `fix/issue-15-17-login-and-session-timeout`.
-6. Implement in parallel where possible:
-   - Independent issues → launch separate `ps-solid-agent` subagents concurrently.
-   - Bundled issues → single subagent or direct implementation.
-   - Test after each meaningful change.
-7. Review: run `ps-contribution-critique` on each diff. Fix flagged items.
-8. Commit: conventional commits. Satisfy harness hook requirements.
-9. Push + create MR/PR per bundle. Description summarizes what was done and lists all bundled issues.
-10. Comment on each issue with summary + MR link.
-11. Loop to step 2 for next batch.
+- **Change branch**: `<type>/<change-name>` from the default branch. Without OpenSpec, the default branch plays this role.
+- **Ticket branch**: `<type>/<NN>-<slug>`. Its base is its single blocker's branch, or the change branch for a ticket with no blockers. Each ticket PR targets its base, so the stack reviews one ticket at a time.
+- A ticket blocked by tickets on **different** branches waits until those merge into the change branch. Report it as waiting; never merge stacks together yourself.
+- Frontier tickets may run in parallel (at most 3), each in its own `git worktree` on its own ticket branch. Never switch, stash or reset the user's working tree.
+- Once a branch is pushed, merge its base into it; do not rebase. When a parent is squash-merged, retarget the child PR to the parent's target.
+- When a gated branch gets a new commit (CI fix, review comment), merge it into every descendant branch, run each one's check command, and re-run the gate on any descendant whose diff against its base changed.
 
-## Bundle logic
+## Per ticket
 
-- Issues sharing a domain/feature/area → one branch, one MR.
-- Independent issues → separate branches, separate MRs, run in parallel.
-- Use judgment: a `docs` fix and a `feat` addition in the same area can bundle; a backend fix and a frontend refactor probably should not.
+1. **Claim**: assign yourself, or set `Status: claimed` in a local ticket, before any work.
+2. **Implement**: spawn `ps-solid-agent` with the ticket, its story delta (OpenSpec) and the coding-standards path. Brief: test first; the smallest change that meets the acceptance criteria; no new abstraction, parameter or wrapper the ticket does not need; keep existing names; do not touch another ticket's scope. Commit with conventional commits; let hooks run.
+3. **Gate**: run both reviewers on `git diff <base>...HEAD` (see **Gate**).
+4. **Triage** every finding before fixing it. Verify it against the code, the ticket and `docs/adr/`. Reject it with a one-line reason when it repeats a recorded decision, needs work another ticket owns, or is wrong.
+5. **Fix** the accepted blocking findings in one new commit (or the ticket's fix commit, if the repo prefers one). Run the check command. Go to step 3.
+6. **Pass**: push, open the PR (draft while its base is unmerged). PR body: what was built, `Closes #<n>` only if the ticket's acceptance criteria are all met (otherwise `Part of #<n>`), rejected findings with reasons, non-blocking findings left. Watch the PR's CI while starting the next frontier ticket; red CI is a blocking finding and its fix counts as a round.
+7. **Record**: tick the verified acceptance criteria, set the tracker's "in review" state (or a `gated` label or line), comment with the PR link. Leave the `tasks.md` box and "done" for the merge; never close an issue yourself.
 
-## Loop control
+## Gate
 
-- Report after each batch: issue numbers, summaries, MR links.
-- Too large/blocked → skip, note why, next.
-- Tests fail repeatedly → stop and report. No broken code pushes.
+Subagents cannot start subagents, so run `code-review` from the main loop (it starts its own Standards and Spec sub-agents) and `ps-anti-ai-slop-code-review` as one subagent alongside it.
 
-## Anti-patterns
+Each reviewer gets: the diff command, the ticket and delta, the other tickets of the change (so it does not flag scheduled work), and this note: "No human is available: infer, state assumptions, do not ask. Read-only. Skip writing `ai-reports/`; return the report in chat. Tag every finding with its source dimension (critique, SOLID, anti-slop), the critique bucket, the anti-slop severity and the LOC class."
 
-- Claiming in-progress issues
-- Running issues one-by-one when they could be parallel
-- Bundling unrelated issues into one MR
-- Ignoring harness/git hooks then failing CI
-- All code then one test run
-- Skipping pre-MR review
-- Non-conventional commits
-- Closing issue without merged proof
+A finding is **blocking** when it is:
 
-## Validation checklist
+| Reviewer | Blocking | Not blocking |
+|---|---|---|
+| `code-review`, Spec axis | (a) missing or partial requirement; (b) unrequested behaviour; (c) implemented but wrong | none: every Spec finding blocks |
+| `code-review`, Standards axis | a hard violation of a documented repo standard | baseline smells (always judgement calls) |
+| `ps-anti-ai-slop-code-review` | critique's **Change before review** bucket; anti-slop **high** severity; any `REMOVING LOC` finding that deletes code the ticket added and does not need | everything else |
 
-- [ ] No claimed issues taken
-- [ ] Related issues bundled, independent ones parallelized
-- [ ] DDD followed
-- [ ] Tests ran frequently
-- [ ] `ps-contribution-critique` passed before MR
-- [ ] Harness hooks and git hooks detected and satisfied
-- [ ] Conventional commits used
-- [ ] MR description summarizes work and lists bundled issues
-- [ ] Issue comments posted
+- The gate passes when both reports, after triage, hold zero blocking findings and the check command is green.
+- Non-blocking findings are applied only when they are `REMOVING LOC` or `REPLACING LOC`; the rest go into the PR body. Nits do not start another round.
+- **Round cap**: 3 rounds per ticket. Stop the ticket earlier when the same blocking finding comes back after a fix, or a fix would add more than about 5 net lines outside the ticket's scope. A stopped ticket gets a comment saying why, its claim is released, and the loop continues with tickets that do not depend on it.
+
+## Optional steps
+
+- **Benchmark**: only when the ticket names the workload, the environment and the pass criteria; otherwise use `Part of #<n>` and report it as needing a human. Run `ps-backend-benchmark` after the gate, in its own bench directory, and only if the remaining budget covers its ladder. A failed pass criterion is an unmet acceptance criterion: no `Closes`, ticket stopped.
+- **Retro**: `retro` is user-invoked, so you cannot run it. Recommend `/retro` in the final report when a ticket hit the round cap, the loop stopped, or a reviewer and the user's instructions disagreed.
+
+## Time
+
+- No budget given: work until the frontier is empty or a stop below fires.
+- **Large budget** ("you have 8 hours"): use the surplus only on ready tickets of the change, through the normal per-ticket flow. Never produce experiment results the repo expects a human to predict or run first (check AGENTS.md). Do not add scope.
+- **Quick prototype**: one branch and one PR for the whole change, no benchmark, round cap 2. The gate still runs per ticket.
+- At about 80% of the budget, finish the ticket in progress and start no new one.
+
+## Stop and report
+
+Stop the whole loop when: the check command is red on the change branch itself; implementation shows a design problem that affects every ticket (suggest `/openspec-update-change`); the frontier is empty; the budget ends.
+
+A red check after a fix is a failed round under the ticket's cap. An unclear ticket, or one that would need narrowing or deferring specified behaviour, stops only that ticket and its dependents.
+
+Final report in chat:
+
+- per ticket: PR link, base, rounds used, gate result, rejected findings with reasons, CI state;
+- tickets waiting or stopped, and why;
+- merge order for the human;
+- next steps: merge the stack; with OpenSpec and all boxes ticked, `/openspec-archive-change`; `/retro` if recommended above.
