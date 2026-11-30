@@ -2,7 +2,7 @@
 
 How to fill interaction slots in [`LESSON-TEMPLATE.html`](LESSON-TEMPLATE.html). Pick by **decision the learner makes**, not by visual novelty.
 
-Minimum bar from the skill: **≥1 lab per major module**, **≥1 bug hunt per lesson**.
+Minimum bar from the skill: **≥1 lab per major module**, **≥1 bug hunt per lesson**, **1 what-if simulator per lesson** (§11).
 
 Code language follows the lesson parameter (default Java). Challenges test **decisions**, not syntax recall: legal outcomes, best tool, click-the-line, word-bank, hints.
 
@@ -321,6 +321,74 @@ Set `window.LESSON_FLASHCARDS` in a `<script>` **before** the main template scri
 
 ---
 
+## 11. What-if simulator
+
+**Use when:** always, once per lesson, on the topic's core trade-off (consumer lag, cache hit rate vs memory, pool size vs latency, GC pause vs heap, retry storms). It is the lesson's centre: learners remember what they could poke.
+
+**Shape:**
+- **Inputs** as sliders with live values: the few quantities the trade-off depends on (rates, counts, sizes, latencies). Use realistic ranges from the lesson's scenario.
+- **Failure toggles** as checkboxes: 2–4 named things that go wrong in production (slow dependency, hot key, restart storm, poison message). Each one changes the model the way the real failure does.
+- **Plot over time** (inline SVG or canvas) of the outcome the business feels, with the target drawn as a line (SLO, budget, capacity).
+- **Readout** of what the learner would otherwise compute: time to breach, recovery time, headroom, cost. The page does every bit of arithmetic.
+- **Predict prompts**: 3–5 "set X, toggle Y: what happens?" questions beside it, each with a reveal that names the mechanism.
+
+```html
+<div class="lab" id="lab-whatif">
+  <h4>Lab · What if…</h4>
+  <div class="sim-inputs">
+    <label>Arrival rate <input type="range" id="wiIn" min="100" max="10000" value="2000"> <span id="wiInV"></span>/s</label>
+    <label>Workers <input type="range" id="wiWk" min="1" max="12" value="3"> <span id="wiWkV"></span></label>
+    <label><input type="checkbox" id="wiSlow"> Slow dependency</label>
+  </div>
+  <svg id="wiPlot" viewBox="0 0 600 200" role="img" aria-label="Outcome over time"></svg>
+  <div class="outcome" id="wiOut">Move a slider.</div>
+</div>
+```
+
+```js
+// AUTHOR: one pure step function holds the whole model; the plot and readout only render its output.
+function simulate(p) {
+  const pts = []; let backlog = 0;
+  for (let t = 0; t < 600; t++) {
+    const capacity = p.workers * p.perWorker * (p.slow ? 0.3 : 1);
+    backlog = Math.max(0, backlog + p.rate - capacity);
+    pts.push({ t, outcome: backlog / capacity });          // what the business feels, in its unit
+  }
+  return pts;
+}
+// render(): redraw the SVG path, draw the target line, write breach/recovery time into #wiOut.
+// Wire every input's "input" event to render().
+```
+
+Keep the model honest: simple enough to state in two lines in the lesson, right in direction and order of magnitude. Name its simplifications under the plot.
+
+---
+
+## 12. Diagnosis drill
+
+**Use when:** the topic runs in production and failures are recognised from metrics, logs or traces.
+
+**Shape:** 4–6 small symptom panels (mini charts or log excerpts drawn in SVG), each with the same set of cause buttons. The learner picks a cause; feedback names the tell-tale signal that separates it from the closest wrong cause, then the fix and its cost. Pair it with a compact table of cause → signal → fix.
+
+```html
+<div class="lab" id="lab-diagnose">
+  <h4>Lab · What's wrong?</h4>
+  <div class="diag-case" data-answer="hot-key" data-tell="Only one series rises; the others stay flat.">
+    <svg viewBox="0 0 240 80"><!-- AUTHOR: mini chart --></svg>
+    <div class="options">
+      <button class="option" data-cause="peak">Traffic peak</button>
+      <button class="option" data-cause="slow">Slow dependency</button>
+      <button class="option" data-cause="hot-key">Hot key</button>
+    </div>
+    <div class="outcome"></div>
+  </div>
+</div>
+```
+
+The template's handlers wire only `.quiz` and `.bughunt` options. Wire `.diag-case` clicks yourself: mark the picked button `.correct` or `.wrong` and write `data-tell` into its outcome. Add CSS for `.sim-inputs` and `.diag-case` layout, which the template doesn't define.
+
+---
+
 ## Module assembly checklist
 
 - [ ] Module states first principle(s) before slogan
@@ -329,6 +397,8 @@ Set `window.LESSON_FLASHCARDS` in a `<script>` **before** the main template scri
 - [ ] Lab present and wired
 - [ ] Quiz(s) with explanation; options similar length
 - [ ] At least one bug hunt with keywords + hints + explanation
+- [ ] What-if simulator on the core trade-off, with failure toggles, a target line and computed readouts
+- [ ] Exact numbers only in the collapsible reference table, never as quiz answers
 - [ ] Myth-grid, decision ladder, drill, cheatsheet, self-score
 - [ ] No exact-syntax “type the method” challenges
 - [ ] Template quiz shuffle left intact

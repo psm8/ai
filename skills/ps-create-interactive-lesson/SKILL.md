@@ -1,5 +1,5 @@
 ---
-name: create-interactive-lesson
+name: ps-create-interactive-lesson
 description: Create one self-contained interactive HTML lesson on a programming topic for senior interview prep. Use when the user asks for an interactive lesson, HTML lesson, interview drill, or first-principles deep-dive on a language, framework, concurrency model, or API.
 argument-hint: "Topic (e.g. class loading, HTTP caching, transaction isolation), optional level / language / source"
 ---
@@ -18,6 +18,7 @@ This skill is a **recipe**. Craft analogies with [`ps-simple-short-analogy`](../
 | Code language | Java (user override) |
 | Output | `lessons/<slug>.html` |
 | External deps | None — one self-contained file |
+| Time box | 60 min, labs included (user override) |
 
 Slug: lowercase, hyphenated topic (`transaction-isolation.html`).
 
@@ -29,7 +30,9 @@ Write a one-line **skill statement**: what the learner can *decide or defend* af
 
 Optional inputs: level, language, source (code / video / doc / PDF). Record language for snippets. If the topic is unbounded ("all of Spring"), cut to one interview-sized decision surface before continuing.
 
-**Done when:** skill statement is one sentence; topic cannot expand without changing that sentence.
+Build a **learner profile** from what already exists: earlier lessons in the output folder, the learner's notes, quiz logs, and anything the user said about the target job. Record what they already know (Module 0 builds on it), their known gaps (target them with drills), and the setting they work in (lesson scenarios use it). If earlier lessons exist, copy their look and interaction style.
+
+**Done when:** skill statement is one sentence; topic cannot expand without changing that sentence; the profile lists known ground, gaps and setting, or states that no material exists.
 
 ### 2. Extract first principles (sources as drills)
 
@@ -53,10 +56,13 @@ Target **8–12 short modules**. Pattern per module:
 5. Lab or interactive from [`LABS.md`](references/LABS.md).
 6. Quiz(s) with explanations.
 
-Module 0: orientation (goal, assumed prior knowledge, what the lesson will not cover).  
+Module 0: orientation (goal, assumed prior knowledge, what the lesson will not cover, reading time).  
+Centre: one **what-if simulator** ([`LABS.md` §11](references/LABS.md#11-what-if-simulator)) for the topic's core trade-off. The learner moves the inputs, flips failure toggles, and watches the outcome over time against a target; the page does the arithmetic. Modules before it build the mechanism it shows; modules after it use it.  
+Operational topics (anything that runs in production) add a **diagnosis drill** ([§12](references/LABS.md#12-diagnosis-drill)): symptoms in, cause out.  
+When the learner must defend choices to non-engineers, add a **translate** exercise: one trade-off said in business words with one number, plus the first thing they would measure.  
 Final modules: **myth-grid**, **interview drill**, **cheatsheet + self-score**.
 
-**Done when:** every module has one job; each major module names a lab; lesson has ≥1 **bug hunt**.
+**Done when:** every module has one job; each major module names a lab; the simulator covers the core trade-off and at least two failure toggles; lesson has ≥1 **bug hunt**; the sum of module times fits the time box.
 
 ### 4. Author interactions before final prose
 
@@ -117,14 +123,15 @@ Apply to every module; these are acceptance criteria, not vibes.
 | Bar | Expectation |
 |-----|-------------|
 | First principles first | Mechanism before slogan; analogy after, with caveat |
-| Prior knowledge | Module 0 names assumed background; lesson builds on it |
+| Prior knowledge | Module 0 names assumed background from the learner profile; drills target the known gaps |
+| Understanding over trivia | Grade mechanism, cause and trade-off. Exact defaults, config names, error codes and version numbers live in one collapsible reference table and are never quiz answers. Estimates are graded on method and order of magnitude; the page computes the figures |
 | Opinion | Default choice + failure mode of the default |
 | Skepticism | Myth-grid vs folklore; sources are drills |
 | Feedback | Every quiz explains; bug hunts grade + hints |
 | Performance goal | Drill = design decisions + whiteboard defense |
 | Reflection | Self-score: "could I defend this on a board?" |
 | Code UX | MCQ / click-line / legal-outcome / hints — no exact-syntax tests |
-| Length | Short modules; sprawl is a defect — disclose detail behind labs |
+| Length | Short modules; sprawl is a defect — disclose detail behind labs. Reading time is a third of the time box at most; the rest is labs |
 
 Effective-learning map (why the shape is this way — do not preach inside the lesson):
 
