@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # ps-autoloop
 
-Implement tickets one at a time, test first, and open one PR per ticket. A ticket ships only through the **gate**: `code-review` and `ps-anti-ai-slop-code-review` both report zero **blocking** findings and the repo's check command is green.
+Implement tickets one at a time, test first, and open one PR per ticket. A ticket ships only through the **gate**: `code-review` and `ps-anti-ai-slop-code-review` are re-run until a round leaves nothing to fix, and the repo's check command is green.
 
 Needs: the `ps-solid-agent` agent (`~/.claude/agents/`, not in this repo), `code-review` and `retro` from mattpocock/skills, `ps-anti-ai-slop-code-review` and its prerequisites, `gh` or a GitLab MCP, and the `openspec` CLI for OpenSpec changes.
 
@@ -59,9 +59,9 @@ A finding is **blocking** when it is:
 | `code-review`, Standards axis | a hard violation of a documented repo standard | baseline smells (always judgement calls) |
 | `ps-anti-ai-slop-code-review` | critique's **Change before review** bucket; anti-slop **high** severity; any `REMOVING LOC` finding that deletes code the ticket added and does not need | everything else |
 
-- The gate passes when both reports, after triage, hold zero blocking findings and the check command is green.
-- Non-blocking findings are applied only when they are `REMOVING LOC` or `REPLACING LOC`; the rest go into the PR body. Nits do not start another round.
-- **Round cap**: 3 rounds per ticket. Stop the ticket earlier when the same blocking finding comes back after a fix, or a fix would add more than about 5 net lines outside the ticket's scope. A stopped ticket gets a comment saying why, its claim is released, and the loop continues with tickets that do not depend on it.
+- Non-blocking findings are applied only when they are `REMOVING LOC` or `REPLACING LOC`; the rest go into the PR body.
+- The gate passes on a **clean round**: both reports, after triage, hold no finding to apply (blocking, `REMOVING LOC` or `REPLACING LOC`), and the check command is green. Any applied fix, blocking or not, starts another round.
+- **Round cap**: 10 rounds per ticket, a guard against loops. Stop the ticket earlier when the same blocking finding comes back after a fix, or a fix would add more than about 5 net lines outside the ticket's scope. A stopped ticket gets a comment saying why, its claim is released, and the loop continues with tickets that do not depend on it.
 
 ## Optional steps
 
@@ -72,7 +72,7 @@ A finding is **blocking** when it is:
 
 - No budget given: work until the frontier is empty or a stop below fires.
 - **Large budget** ("you have 8 hours"): use the surplus only on ready tickets of the change, through the normal per-ticket flow. Never produce experiment results the repo expects a human to predict or run first (check AGENTS.md). Do not add scope.
-- **Quick prototype**: one branch and one PR for the whole change, no benchmark, round cap 2. The gate still runs per ticket.
+- **Quick prototype**: one branch and one PR for the whole change, no benchmark. The gate still runs per ticket, to a clean round.
 - At about 80% of the budget, finish the ticket in progress and start no new one.
 
 ## Stop and report
