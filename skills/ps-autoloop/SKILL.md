@@ -23,13 +23,15 @@ Leading words:
 1. Read `AGENTS.md`, `docs/agents/issue-tracker.md`, the coding-standards file, git hooks (`core.hooksPath`, `.githooks/`, `.husky/`), harness hooks, and the CI workflow. Learn the check command.
 2. With OpenSpec: run `openspec instructions apply --change <name> --json`. Stop if it is `blocked` or `all_done`, or if `tasks.md` has no `#<ticket>` lines: the human "go" on the tickets has not happened. Never run grilling, propose, update-change or archive yourself. Where the apply instruction differs from this skill, this skill wins.
 3. Read every ticket of the change: `Blocked by`, status, assignee, linked PRs, comments. A ticket is **claimed** when it has an assignee, `Status: claimed`, a "working on it" comment, or an open PR that is not yours. Skip claimed tickets.
-4. If the change directory or tracked ticket files are untracked or dirty, commit them to the change branch first, so worktrees see them. Local tracker files that git ignores on purpose are written in the main working tree.
-5. Set the budget (see **Time**) and write the plan in chat: frontier, stacks, budget. Then start without waiting.
+4. With OpenSpec, tick the `tasks.md` box of every ticket whose PR has merged into the change branch, and commit that to the change branch.
+5. If the change directory or tracked ticket files are untracked or dirty, commit them to the change branch first, so worktrees see them. Local tracker files that git ignores on purpose are written in the main working tree.
+6. Set the budget (see **Time**) and write the plan in chat: frontier, stacks, budget. Then start without waiting.
 
 ## Stacks
 
 - **Change branch**: `<type>/<change-name>` from the default branch. Without OpenSpec, the default branch plays this role.
 - **Ticket branch**: `<type>/<NN>-<slug>`. Its base is its single blocker's branch, or the change branch for a ticket with no blockers. Each ticket PR targets its base, so the stack reviews one ticket at a time.
+- **Change PR** (only when the change branch is not the default branch): one PR from it to the default branch, opened as a draft with the first ticket PR. Its body lists `Closes #<n>` for every ticket whose acceptance criteria are all met; closing keywords act only on merges into the default branch, so this PR is the one that closes the tickets. With OpenSpec, archive runs on this branch before the squash-merge.
 - A ticket blocked by tickets on **different** branches waits until those merge into the change branch. Report it as waiting; never merge stacks together yourself.
 - Frontier tickets may run in parallel (at most 3), each in its own `git worktree` on its own ticket branch. Never switch, stash or reset the user's working tree.
 - Once a branch is pushed, merge its base into it; do not rebase. When a parent is squash-merged, retarget the child PR to the parent's target.
@@ -42,8 +44,8 @@ Leading words:
 3. **Gate**: run both reviewers on `git diff <base>...HEAD` (see **Gate**).
 4. **Triage** every finding before fixing it. Verify it against the code, the ticket and `docs/adr/`. Reject it with a one-line reason when it repeats a recorded decision, needs work another ticket owns, or is wrong.
 5. **Fix** the accepted blocking findings in one new commit (or the ticket's fix commit, if the repo prefers one). Run the check command. Go to step 3.
-6. **Pass**: push, open the PR (draft while its base is unmerged). PR body: what was built, `Closes #<n>` only if the ticket's acceptance criteria are all met (otherwise `Part of #<n>`), rejected findings with reasons, non-blocking findings left. Watch the PR's CI while starting the next frontier ticket; red CI is a blocking finding and its fix counts as a round.
-7. **Record**: tick the verified acceptance criteria, set the tracker's "in review" state (or a `gated` label or line), comment with the PR link. Leave the `tasks.md` box and "done" for the merge; never close an issue yourself.
+6. **Pass**: push, open the PR (draft while its base is unmerged). PR body: what was built, `Refs #<n>` and whether every acceptance criterion is met (when the base is the default branch, `Closes #<n>` or `Part of #<n>` instead), rejected findings with reasons, non-blocking findings left. Watch the PR's CI while starting the next frontier ticket; red CI is a blocking finding and its fix counts as a round.
+7. **Record**: tick the verified acceptance criteria, set the tracker's "in review" state (or a `gated` label or line), comment with the PR link, and add `Closes #<n>` to the change PR when every criterion is met. The `tasks.md` box waits for the merge (see **Before the first ticket**); the change PR's merge closes the issue.
 
 ## Gate
 
@@ -83,7 +85,7 @@ A red check after a fix is a failed round under the ticket's cap. An unclear tic
 
 Final report in chat:
 
-- per ticket: PR link, base, rounds used, gate result, rejected findings with reasons, CI state;
+- the change PR link, then per ticket: PR link, base, rounds used, gate result, rejected findings with reasons, CI state;
 - tickets waiting or stopped, and why;
 - merge order for the human;
 - next steps: merge the stack; with OpenSpec and all boxes ticked, `/openspec-archive-change`; `/retro` if recommended above.
