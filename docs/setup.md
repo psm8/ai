@@ -56,6 +56,7 @@ skg psm8/ai -s ps-anti-ai-slop-code-review
 skg psm8/ai -s ps-contribution-critique  # (dependency)
 skg psm8/ai -s ps-autoloop
 skg psm8/ai -s ps-backend-benchmark  # (dependency)
+skg psm8/ai -s ps-communicate-a-decision
 skg psm8/ai -s ps-contribution-package  # (dependency)
 skg psm8/ai -s ps-create-interactive-lesson
 skg psm8/ai -s ps-simple-short-analogy  # (dependency)
