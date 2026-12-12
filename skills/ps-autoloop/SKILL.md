@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Implement tickets one at a time, test first, and open one PR per ticket. A ticket ships only through the **gate**: `code-review` and `ps-anti-ai-slop-code-review` are re-run until a round leaves nothing to fix, and the repo's check command is green.
 
-Needs: the `ps-solid-agent` agent (`~/.claude/agents/`, not in this repo), `code-review` and `retro` from mattpocock/skills, `ps-anti-ai-slop-code-review` and its prerequisites, `gh` or a GitLab MCP, and the `openspec` CLI for OpenSpec changes.
+Needs: the `ps-solid` skill (psm8/solid-skills; its `ps-solid-agent` is better where the harness supports agents: copy `agents/ps-solid-agent.agent.md` to `~/.claude/agents/`), `code-review` and `retro` from mattpocock/skills, `ps-anti-ai-slop-code-review` and its prerequisites, `gh` or a GitLab MCP, and the `openspec` CLI for OpenSpec changes.
 
 Leading words:
 
@@ -21,7 +21,7 @@ Leading words:
 ## Before the first ticket
 
 1. Read `AGENTS.md`, `docs/agents/issue-tracker.md`, the coding-standards file, git hooks (`core.hooksPath`, `.githooks/`, `.husky/`), harness hooks, and the CI workflow. Learn the check command.
-2. With OpenSpec: run `openspec instructions apply --change <name> --json`. Stop if it is `blocked` or `all_done`, or if `tasks.md` has no `#<ticket>` lines: the human "go" on the tickets has not happened. Never run grilling, propose, update-change or archive yourself.
+2. With OpenSpec: run `openspec instructions apply --change <name> --json`. Stop if it is `blocked` or `all_done`, or if `tasks.md` has no `#<ticket>` lines: the human "go" on the tickets has not happened. Never run grilling, propose, update-change or archive yourself. Where the apply instruction differs from this skill, this skill wins.
 3. Read every ticket of the change: `Blocked by`, status, assignee, linked PRs, comments. A ticket is **claimed** when it has an assignee, `Status: claimed`, a "working on it" comment, or an open PR that is not yours. Skip claimed tickets.
 4. If the change directory or tracked ticket files are untracked or dirty, commit them to the change branch first, so worktrees see them. Local tracker files that git ignores on purpose are written in the main working tree.
 5. Set the budget (see **Time**) and write the plan in chat: frontier, stacks, budget. Then start without waiting.
@@ -38,7 +38,7 @@ Leading words:
 ## Per ticket
 
 1. **Claim**: assign yourself, or set `Status: claimed` in a local ticket, before any work.
-2. **Implement**: spawn `ps-solid-agent` with the ticket, its story delta (OpenSpec) and the coding-standards path. Brief: test first; the smallest change that meets the acceptance criteria; no new abstraction, parameter or wrapper the ticket does not need; keep existing names; do not touch another ticket's scope. Commit with conventional commits; let hooks run.
+2. **Implement**: spawn `ps-solid-agent` (if missing, a general-purpose subagent told to use the `ps-solid` skill) with the ticket, its story delta (OpenSpec) and the coding-standards path. Brief: test first; the smallest change that meets the acceptance criteria; no new abstraction, parameter or wrapper the ticket does not need; keep existing names; do not touch another ticket's scope. Commit with conventional commits; let hooks run.
 3. **Gate**: run both reviewers on `git diff <base>...HEAD` (see **Gate**).
 4. **Triage** every finding before fixing it. Verify it against the code, the ticket and `docs/adr/`. Reject it with a one-line reason when it repeats a recorded decision, needs work another ticket owns, or is wrong.
 5. **Fix** the accepted blocking findings in one new commit (or the ticket's fix commit, if the repo prefers one). Run the check command. Go to step 3.
