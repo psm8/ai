@@ -34,6 +34,7 @@ Issue workflow:
 - **ps-swarm-issue-delivery** — Delivers `Ready` GitHub issues through `swarm-orchestrator` with reviewed plans, PR review mode, and proof-based closure.
 
 Writing and learning:
+- **ps-ai-radar** — Personal AI-tooling radar: what is rising or fading in the last 3 months, sorted into try / skip / replace / keep against what the user already runs. User-invoked.
 - **ps-communicate-a-decision** — Writes a short decision message (ADR, team or business note, chat summary): the decision, the options with the reason each lost or won, and the consequences, cut to what the reader would miss.
 - **ps-create-interactive-lesson** — Creates one self-contained interactive HTML lesson on a programming topic for senior interview prep.
 - **ps-cv-tailor** — Tailors a final CV to one job offer with at most 5 keyword edits (rename, reorder, add to Skills); a checker rejects words found in neither the CV nor the offer.
