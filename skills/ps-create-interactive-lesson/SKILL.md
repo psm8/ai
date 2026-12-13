@@ -8,7 +8,7 @@ argument-hint: "Topic (e.g. class loading, HTTP caching, transaction isolation),
 
 Author **one** senior, first-principles lesson as a single HTML file at `lessons/<slug>.html`. The learner already has expert background; the lesson builds the model, drills decisions, and does **not** re-teach basics.
 
-This skill is a **recipe**. Craft analogies with [`ps-simple-short-analogy`](../../ps-simple-short-analogy/SKILL.md) (shape only — one relationship, one caveat; do not inline that skill). If the user wants a multi-session mission workspace, use [`teach`](../../teach/SKILL.md) instead — this skill emits a one-shot lesson file.
+This skill is a **recipe**. Craft analogies with [`ps-simple-short-analogy`](../ps-simple-short-analogy/SKILL.md) (shape only — one relationship, one caveat; do not inline that skill). If the user wants a multi-session mission workspace, use the `teach` skill (mattpocock/skills) instead — this skill emits a one-shot lesson file.
 
 ## Defaults
 

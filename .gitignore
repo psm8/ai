@@ -14,3 +14,4 @@
 # Allow git to descend into .local/, but ignore its contents
 !.local/
 .local/*
+!.github/
