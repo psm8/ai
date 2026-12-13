@@ -52,6 +52,7 @@ Skills developed in this repository:
 ```bash
 # Global (Personal) Skills
 
+skg psm8/ai -s ps-ai-radar
 skg psm8/ai -s ps-anti-ai-slop-code-review
 skg psm8/ai -s ps-contribution-critique  # (dependency)
 skg psm8/ai -s ps-autoloop
