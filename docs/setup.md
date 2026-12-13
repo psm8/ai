@@ -65,6 +65,7 @@ skg psm8/ai -s ps-expert-panel
 skg psm8/ai -s ps-github-issue-lifecycle
 skg psm8/ai -s ps-swarm-issue-delivery  # (dependency)
 skg psm8/ai -s ps-jira-writing-style
+skg psm8/ai -s ps-rage-driven-development
 
 # Local (Repository) Skills
 

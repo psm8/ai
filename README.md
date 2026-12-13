@@ -27,6 +27,7 @@ Code review and delivery:
 - **ps-backend-benchmark** — Benchmarks backend services under realistic load: 1× model, load ladder, resilience, CPU attribution and a report built from recorded rows.
 - **ps-contribution-critique** — Advisory, local-only critique of finished implementations against repo conventions, minimal integration, simplification, and historic-language cleanup.
 - **ps-contribution-package** — Packages an approved critique into local-only issue drafts and a first-time-maintainer PR description without creating remote artifacts.
+- **ps-rage-driven-development** — Turns user tilt (rage, sarcasm, a correction repeated) into the fix for the failure behind it: a remedy table mined from real sessions, plus a `tilt-detect.js` UserPromptSubmit hook that flags loud tilt.
 
 Issue workflow:
 - **ps-github-issue-lifecycle** — Manages a GitHub issue from triage to close using Issues, Projects V2, PR linkage, and safe close or reopen decisions.
