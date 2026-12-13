@@ -16,4 +16,4 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/lint-skills.mjs skills --readme README.md --docs AGENTS.md,README.md
-      - run: node --test scripts/test/
+      - run: node --test scripts/test/*.test.mjs
