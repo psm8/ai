@@ -41,6 +41,7 @@ Writing and learning:
 - **ps-expert-panel** — Top-5 debate on an open question: Claude's list, the user's list, then a blind Haiku/Sonnet/Opus panel scores the merged items. User-invoked.
 - **ps-jira-writing-style** — Writes Jira comments and updates in the user's internal team style while preserving technical wording.
 - **ps-simple-short-analogy** — Answers a problem with one short everyday analogy instead of a detailed breakdown.
+- **ps-why** — Asks Hindsight memory why something in the current repo is the way it is, then checks every commit, merge and file claim in the answer against git. User-invoked.
 - **rs-onboarding-pages-docs** — Turns screenshots, rollout notes, and implementation evidence into onboarding-focused static documentation pages.
 
 ### `scripts/`
