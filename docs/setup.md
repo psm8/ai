@@ -65,6 +65,7 @@ skg psm8/ai -s ps-cv-tailor
 skg psm8/ai -s ps-expert-panel
 skg psm8/ai -s ps-github-issue-lifecycle
 skg psm8/ai -s ps-rage-driven-development
+skg psm8/ai -s ps-tune-skill
 skg psm8/ai -s ps-why
 skg psm8/ai -s ps-writing-in-polish
 
