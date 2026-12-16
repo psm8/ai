@@ -35,12 +35,12 @@ Considered options:
   - <reason>
 
 Consequences:
-- Who does what, what changes, what is still to confirm.
+- Who does what, what changes.
 ```
 
 - One or two sentences per point, often a few words.
 - Concrete: names, numbers, owners.
-- An open point is stated as a fact to confirm, inside Consequences.
+- No "to confirm" points: check an open point and state the result as a fact, drop it if already done, or ask the user.
 - Assume knowledge: skip definitions of things the reader works with daily.
 - No links, no references to other documents beyond an ADR number, no tables.
 - The repo's ADR format file, when it exists, wins on file name and numbering.
