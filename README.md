@@ -38,9 +38,9 @@ Writing and learning:
 - **ps-create-interactive-lesson** — Creates one self-contained interactive HTML lesson on a programming topic for senior interview prep.
 - **ps-cv-tailor** — Tailors a final CV to one job offer with at most 5 keyword edits (rename, reorder, add to Skills); a checker rejects words found in neither the CV nor the offer.
 - **ps-expert-panel** — Top-5 debate on an open question: Claude's list, the user's list, then a blind Haiku/Sonnet/Opus panel scores the merged items. User-invoked.
-- **ps-writing-in-polish** — Writes comments and messages in the user's own voice (Polish/English mix), and checks texts the user wrote.
 - **ps-simple-short-analogy** — Answers a problem with one short everyday analogy instead of a detailed breakdown.
 - **ps-why** — Asks Hindsight memory why something in the current repo is the way it is, then checks every commit, merge and file claim in the answer against git. User-invoked.
+- **ps-writing-in-polish** — Writes comments and messages in the user's own voice (Polish/English mix), and checks texts the user wrote.
 - **rs-onboarding-pages-docs** — Turns screenshots, rollout notes, and implementation evidence into onboarding-focused static documentation pages.
 
 ### `scripts/`
