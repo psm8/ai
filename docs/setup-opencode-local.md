@@ -36,7 +36,6 @@ ps-contribution-critique `
 ps-autoloop `
 ps-contribution-package `
 ps-github-issue-lifecycle `
-ps-swarm-issue-delivery `
 ps-jira-writing-style `
 ps-simple-short-analogy `
 rs-onboarding-pages-docs
