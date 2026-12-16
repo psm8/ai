@@ -31,7 +31,6 @@ Code review and delivery:
 
 Issue workflow:
 - **ps-github-issue-lifecycle** — Manages a GitHub issue from triage to close using Issues, Projects V2, PR linkage, and safe close or reopen decisions.
-- **ps-swarm-issue-delivery** — Delivers `Ready` GitHub issues through `swarm-orchestrator` with reviewed plans, PR review mode, and proof-based closure.
 
 Writing and learning:
 - **ps-ai-radar** — Personal AI-tooling radar: what is rising or fading in the last 3 months, sorted into try / skip / replace / keep against what the user already runs. User-invoked.

@@ -1,6 +1,6 @@
 ---
 name: ps-github-issue-lifecycle
-description: Manages a GitHub issue from triage to close using Issues, Projects V2, pull requests, and optional swarm delivery. Use when normalizing PRD-generated issues, adding sub-issues or dependencies, setting Workflow State, linking PRs, reopening or closing issues, or preparing truly Ready work for swarm. Keeps acceptance criteria explicit, lifecycle state accurate, and PR linkage aligned with full vs partial delivery.
+description: Manages a GitHub issue from triage to close using Issues, Projects V2, and pull requests. Use when normalizing PRD-generated issues, adding sub-issues or dependencies, setting Workflow State, linking PRs, reopening or closing issues, or preparing truly Ready work for implementation. Keeps acceptance criteria explicit, lifecycle state accurate, and PR linkage aligned with full vs partial delivery.
 ---
 
 # GitHub Issue Lifecycle
@@ -10,14 +10,12 @@ description: Manages a GitHub issue from triage to close using Issues, Projects 
 - Treat the issue body and acceptance criteria as the contract.
 - Keep lifecycle in the Project's custom `Workflow State` field, not in labels or comments.
 - Treat the PR as proof that the work landed.
-- If the issue is already `Ready` and implementation will run through swarm, switch to `ps-swarm-issue-delivery`.
 
 ## Prerequisites
 
 - `gh` installed and authenticated
 - Access to the target repository and its GitHub Project, if one is used
 - Issue body, comments, linked PRs, and recent related changes available for review
-- If swarm will be used later: Node.js 20+, `git`, and a local swarm checkout
 
 ## Non-negotiable rules
 
@@ -72,7 +70,6 @@ Use `gh project ...` for Projects V2 membership and field edits. Use `gh api gra
 
 - Project field model: [references/project-fields.md](references/project-fields.md)
 - Reopen vs follow-up decisions: [references/change-decisions.md](references/change-decisions.md)
-- Use `ps-swarm-issue-delivery` once the issue is truly `Ready` and execution should be delegated
 
 ## Anti-patterns
 
@@ -82,7 +79,7 @@ Use `gh project ...` for Projects V2 membership and field edits. Use `gh api gra
 - Closing issues because code exists locally
 - Merging PRs without explicit issue linkage
 - Reopening a closed issue to add new scope instead of tracking it separately
-- Sending blocked or unclear work to swarm
+- Starting implementation on blocked or unclear work
 
 ## Validation checklist
 
