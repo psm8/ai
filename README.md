@@ -17,33 +17,34 @@ Git hooks for automation.
 Configured via `git config core.hooksPath .githooks`.
 
 ### `skills/`
-Agent skills (Claude Code, GitHub Copilot, Factory Droid), installed with `npx skills add psm8/ai --skill <name>`.
+Agent skills (Claude Code, GitHub Copilot, Factory Droid), grouped in `skills/<group>/<name>/`. Install one skill with `npx skills add psm8/ai --skill <name>`, or a whole group with `npx skills add https://github.com/psm8/ai/tree/main/skills/<group>`.
 
 **Available skills:**
 
-Code review and delivery:
+`coding/` — Coding: review, delivery, benchmarks and issues.
 - **ps-anti-ai-slop-code-review** — Multi-skill backend code review (contribution critique, SOLID, anti-slop detection) of an MR or local diff for merge-readiness and AI-slop removal. Read-only; outputs a detailed report and a paste-ready sum-up.
 - **ps-autoloop** — Works through the ready tickets of an OpenSpec change (or an issue filter) as stacked PRs, each gated by `code-review` plus `ps-anti-ai-slop-code-review`. User-invoked.
 - **ps-backend-benchmark** — Benchmarks backend services under realistic load: 1× model, load ladder, resilience, CPU attribution and a report built from recorded rows.
 - **ps-contribution-critique** — Advisory, local-only critique of finished implementations against repo conventions, minimal integration, simplification, and historic-language cleanup.
 - **ps-contribution-package** — Packages an approved critique into local-only issue drafts and a first-time-maintainer PR description without creating remote artifacts.
-- **ps-rage-driven-development** — Turns user tilt (rage, sarcasm, a correction repeated) into the fix for the failure behind it: a remedy table mined from real sessions, plus a `tilt-detect.js` UserPromptSubmit hook that flags loud tilt.
-
-Issue workflow:
 - **ps-github-issue-lifecycle** — Manages a GitHub issue from triage to close using Issues, Projects V2, PR linkage, and safe close or reopen decisions.
 
-Writing and learning:
-- **ps-ai-radar** — Personal AI-tooling radar: what is rising or fading in the last 3 months, sorted into try / skip / replace / keep against what the user already runs. User-invoked.
+`writing/` — Writing: messages, decisions, CVs and docs.
 - **ps-communicate-a-decision** — Writes a short decision message (ADR, team or business note, chat summary): the decision, the options with the reason each lost or won, and the consequences, cut to what the reader would miss.
-- **ps-create-interactive-lesson** — Creates one self-contained interactive HTML lesson on a programming topic for senior interview prep.
 - **ps-cv-tailor** — Tailors a final CV to one job offer with at most 5 keyword edits (rename, reorder, add to Skills); a checker rejects words found in neither the CV nor the offer.
-- **ps-expert-panel** — Top-5 debate on an open question: Claude's list, the user's list, then a blind Haiku/Sonnet/Opus panel scores the merged items. User-invoked.
 - **ps-simple-short-analogy** — Answers a problem with one short everyday analogy instead of a detailed breakdown.
-- **ps-tune-skill** — Tunes a skill on the user's real texts: train/test split, blind-ranked variants, the current skill kept unless one clearly wins. User-invoked.
-- **ps-why** — Asks Hindsight memory why something in the current repo is the way it is, then checks every commit, merge and file claim in the answer against git. User-invoked.
 - **ps-writing-in-polish** — Writes comments and messages in the user's own voice (Polish/English mix), and checks texts the user wrote.
 - **rs-onboarding-pages-docs** — Turns screenshots, rollout notes, and implementation evidence into onboarding-focused static documentation pages.
 
+`learning/` — Learning: lessons and debates.
+- **ps-create-interactive-lesson** — Creates one self-contained interactive HTML lesson on a programming topic for senior interview prep.
+- **ps-expert-panel** — Top-5 debate on an open question: Claude's list, the user's list, then a blind Haiku/Sonnet/Opus panel scores the merged items. User-invoked.
+
+`agent-meta/` — Agent meta: tooling radar, memory, tilt and skill tuning.
+- **ps-ai-radar** — Personal AI-tooling radar: what is rising or fading in the last 3 months, sorted into try / skip / replace / keep against what the user already runs. User-invoked.
+- **ps-rage-driven-development** — Turns user tilt (rage, sarcasm, a correction repeated) into the fix for the failure behind it: a remedy table mined from real sessions, plus a `tilt-detect.js` UserPromptSubmit hook that flags loud tilt.
+- **ps-tune-skill** — Tunes a skill on the user's real texts: train/test split, blind-ranked variants, the current skill kept unless one clearly wins. User-invoked.
+- **ps-why** — Asks Hindsight memory why something in the current repo is the way it is, then checks every commit, merge and file claim in the answer against git. User-invoked.
 ### `scripts/`
 Helper scripts for skill installation and session management.
 

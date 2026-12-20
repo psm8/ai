@@ -60,6 +60,22 @@ test('folder ps-x with name x fails NAME', () => {
   assertFails(root, 'NAME', 'name "a" != folder "ps-a"');
 });
 
+test('skills grouped in skills/<group>/ are linted like flat ones', () => {
+  const root = validRepo();
+  skill(root, 'coding/ps-c', 'ps-c');
+  write(root, 'README.md', '# Skills\n\n- **ps-a** — first\n- **ps-b** — second\n- **ps-c** — third\n');
+  assertFails(root, 'LOCK', 'no entry');
+  skill(root, 'coding/ps-c', 'c');
+  assertFails(root, 'NAME', 'name "c" != folder "ps-c"');
+});
+
+test('same skill name in two groups fails NAME', () => {
+  const root = validRepo();
+  skill(root, 'coding/ps-c', 'ps-c');
+  skill(root, 'writing/ps-c', 'ps-c');
+  assertFails(root, 'NAME', 'skill ps-c is also in');
+});
+
 test('missing description fails FRONTMATTER', () => {
   const root = validRepo();
   write(root, 'skills/ps-b/SKILL.md', '---\nname: ps-b\n---\n');
