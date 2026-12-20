@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Lint a skills folder: frontmatter, name == folder, referenced paths, README index, lock entries and hashes,
+// Lint a skills folder (skills/<name>/ or grouped as skills/<group>/<name>/): frontmatter, name == folder, referenced paths, README index, lock entries and hashes,
 // skills named in docs, and (local only) drift against an installed copy. Node >= 22, no dependencies.
 //
 // Usage: node scripts/lint-skills.mjs [dir] [--readme README.md] [--lock skills-lock.json]
@@ -26,11 +26,12 @@ import { pathToFileURL } from 'node:url';
 const problems = [];
 const report = (file, line, check, message) =>
   problems.push(`${rel(file)}:${line} ${check} ${message}`);
-let dir, opts, skills;
+let dir, opts, skills, paths;
 
 try {
   ({ dir, opts } = parseArgs(process.argv.slice(2)));
-  skills = dirs(dir);
+  paths = discover(dir);
+  skills = [...paths.keys()].sort();
   for (const name of skills) lintSkill(name);
   if (opts.readme) lintReadme(opts.readme);
   if (opts.lock) await lintLock(opts.lock);
@@ -83,7 +84,7 @@ function frontmatter(text) {
 }
 
 function lintSkill(name) {
-  const root = join(dir, name);
+  const root = paths.get(name);
   const skillMd = join(root, 'SKILL.md');
   if (!existsSync(skillMd)) return report(root, 1, 'FRONTMATTER', 'no SKILL.md');
   const fm = frontmatter(readFileSync(skillMd, 'utf8'));
@@ -143,9 +144,9 @@ async function lintLock(lockFile) {
   for (const name of skills) {
     if (opts.local.includes(name)) continue;
     const entry = lock[name];
-    if (!entry) report(join(dir, name), 1, 'LOCK', `no entry in ${rel(lockFile)}`);
+    if (!entry) report(paths.get(name), 1, 'LOCK', `no entry in ${rel(lockFile)}`);
     else if (entry.computedHash) {
-      const actual = await hash(join(dir, name));
+      const actual = await hash(paths.get(name));
       if (actual !== entry.computedHash) report(lockFile, line(name), 'LOCK', `${name}: content hash differs from computedHash, folder hashes to ${actual}`);
     }
   }
@@ -167,9 +168,9 @@ async function reportInstalled(installedDir) {
   const hash = await hasher(process.cwd());
   const installed = dirs(installedDir);
   for (const name of skills) {
-    if (!installed.includes(name)) console.log(`${rel(join(dir, name))}:1 INSTALLED missing from ${installedDir}`);
-    else if ((await hash(join(dir, name))) !== (await hash(join(installedDir, name)))) {
-      report(join(dir, name), 1, 'INSTALLED', `differs from ${join(installedDir, name)}`);
+    if (!installed.includes(name)) console.log(`${rel(paths.get(name))}:1 INSTALLED missing from ${installedDir}`);
+    else if ((await hash(paths.get(name))) !== (await hash(join(installedDir, name)))) {
+      report(paths.get(name), 1, 'INSTALLED', `differs from ${join(installedDir, name)}`);
     }
   }
   const extra = installed.filter((n) => !skills.includes(n));
@@ -198,6 +199,21 @@ function folderHash(skillDir) {
 function lf(buf) {
   if (buf.includes(0) || !buf.includes('\r\n')) return buf;
   return Buffer.from(buf.toString('latin1').replaceAll('\r\n', '\n'), 'latin1');
+}
+
+// Skill name -> folder. A subfolder with SKILL.md is a skill; one without it whose subfolders have SKILL.md is a
+// group, and each of its subfolders is a skill. Names must be unique across groups.
+function discover(root) {
+  const found = new Map();
+  for (const n of dirs(root)) {
+    const p = join(root, n);
+    const group = !existsSync(join(p, 'SKILL.md')) && dirs(p).some((c) => existsSync(join(p, c, 'SKILL.md')));
+    for (const [name, path] of group ? dirs(p).map((c) => [c, join(p, c)]) : [[n, p]]) {
+      if (found.has(name)) report(path, 1, 'NAME', `skill ${name} is also in ${rel(found.get(name))}`);
+      else found.set(name, path);
+    }
+  }
+  return found;
 }
 
 // Subfolder names, following symlinks and junctions (installed skills are often links into ~/.agents/skills).

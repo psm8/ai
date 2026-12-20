@@ -69,97 +69,62 @@ function GetSkillScope {
 
 $skillsDir = Join-Path $RepoRoot "skills"
 $localSkills = @()
+# Skills live in skills/<group>/<name>/ (or flat in skills/<name>/, group "").
+function AddSkill {
+    param($Dir, [string]$Group)
+    $skillFile = Join-Path $Dir.FullName "SKILL.md"
+    $parsed = ParseSkillFrontmatter $skillFile
+    if ($parsed -and $parsed.name) {
+        $script:localSkills += @{
+            name = $parsed.name
+            group = $Group
+            dependencies = ExtractSkillDependencies $skillFile $parsed.name
+            scope = GetSkillScope $parsed.name
+        }
+    }
+}
 if (Test-Path $skillsDir) {
-    Get-ChildItem -Path $skillsDir -Directory | ForEach-Object {
-        $skillFile = Join-Path $_.FullName "SKILL.md"
-        if (Test-Path $skillFile) {
-            $parsed = ParseSkillFrontmatter $skillFile
-            if ($parsed -and $parsed.name) {
-                $deps = ExtractSkillDependencies $skillFile $parsed.name
-                $scope = GetSkillScope $parsed.name
-                $localSkills += @{ 
-                    name = $parsed.name
-                    dir = $_.Name
-                    description = $parsed.description
-                    dependencies = $deps
-                    scope = $scope
-                }
-            }
+    Get-ChildItem -Path $skillsDir -Directory | Sort-Object Name | ForEach-Object {
+        if (Test-Path (Join-Path $_.FullName "SKILL.md")) { AddSkill $_ "" }
+        else {
+            $group = $_.Name
+            Get-ChildItem -Path $_.FullName -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } | ForEach-Object { AddSkill $_ $group }
         }
     }
 }
 
 if ($localSkills.Count -eq 0) { exit 0 }
 
-# Separate skills by scope
-$globalSkills = @($localSkills | Where-Object { $_.scope -eq "global" } | Sort-Object name)
-$localOnlySkills = @($localSkills | Where-Object { $_.scope -eq "local" } | Sort-Object name)
-
-# Build install commands with a set to track processed skills (case-insensitive)
 $installLines = @()
-$processedSkills = @{}  # Dictionary to track which skills have been added (lowercase keys)
+$groups = @($localSkills | Where-Object { $_.scope -eq "global" } | ForEach-Object { $_.group } | Sort-Object -Unique)
 
-# Global (personal) skills section
-if ($globalSkills.Count -gt 0) {
-    $installLines += "# Global (Personal) Skills"
-    $installLines += ""
-    
-    # Process each skill with its dependencies
-    foreach ($skill in $globalSkills) {
-        $skillKey = $skill.name.ToLower()
-        if (-not $processedSkills.ContainsKey($skillKey)) {
-            $installLines += "skg psm8/ai -s $($skill.name)"
-            $processedSkills[$skillKey] = $true
-        }
-        
-        # Add global dependencies
-        if ($skill.dependencies) {
-            foreach ($dep in $skill.dependencies) {
-                $depScope = GetSkillScope $dep
-                if ($depScope -eq "global") {
-                    $depKey = $dep.ToLower()
-                    if (-not $processedSkills.ContainsKey($depKey)) {
-                        # Check if this dependency is in our local skills repo
-                        $depSkill = $localSkills | Where-Object { $_.name -eq $dep }
-                        if ($depSkill) {
-                            $installLines += "skg psm8/ai -s $dep  # (dependency)"
-                        }
-                        $processedSkills[$depKey] = $true
-                    }
-                }
-            }
+# Global (personal) skills: per group, one line for the whole group, then one line per skill.
+foreach ($group in $groups) {
+    $members = @($localSkills | Where-Object { $_.scope -eq "global" -and $_.group -eq $group } | Sort-Object name)
+    if ($group) {
+        $installLines += "# Global (Personal) Skills: $group"
+        $installLines += "skg https://github.com/psm8/ai/tree/main/skills/$group -s `"ps-*`""
+    } else {
+        $installLines += "# Global (Personal) Skills"
+    }
+    $outside = @()
+    foreach ($skill in $members) {
+        $installLines += "skg psm8/ai -s $($skill.name)"
+        foreach ($dep in $skill.dependencies) {
+            $depSkill = $localSkills | Where-Object { $_.name -eq $dep -and $_.scope -eq "global" -and $_.group -ne $group }
+            if ($depSkill -and $outside -notcontains $dep) { $outside += $dep }
         }
     }
-    
+    foreach ($dep in $outside) { $installLines += "skg psm8/ai -s $dep  # (dependency)" }
     $installLines += ""
 }
 
-
 # Local (repo) skills section
+$localOnlySkills = @($localSkills | Where-Object { $_.scope -eq "local" } | Sort-Object name)
 if ($localOnlySkills.Count -gt 0) {
     $installLines += "# Local (Repository) Skills"
     $installLines += ""
-    foreach ($skill in $localOnlySkills) {
-        $skillKey = $skill.name.ToLower()
-        if (-not $processedSkills.ContainsKey($skillKey)) {
-            $installLines += "skl psm8/ai -s $($skill.name)"
-            $processedSkills[$skillKey] = $true
-        }
-        
-        # Add local dependencies
-        if ($skill.dependencies) {
-            foreach ($dep in $skill.dependencies) {
-                $depScope = GetSkillScope $dep
-                if ($depScope -eq "local") {
-                    $depKey = $dep.ToLower()
-                    if (-not $processedSkills.ContainsKey($depKey)) {
-                        $installLines += "skl psm8/ai -s $dep  # (dependency)"
-                        $processedSkills[$depKey] = $true
-                    }
-                }
-            }
-        }
-    }
+    foreach ($skill in $localOnlySkills) { $installLines += "skl psm8/ai -s $($skill.name)" }
 }
 
 $installSection = "`n#### This Repository`n`nSkills developed in this repository:`n``````bash`n"
