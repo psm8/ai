@@ -68,6 +68,7 @@ skg psm8/ai -s ps-backend-benchmark
 skg psm8/ai -s ps-contribution-critique
 skg psm8/ai -s ps-contribution-package
 skg psm8/ai -s ps-github-issue-lifecycle
+skg psm8/ai -s ps-walkthrough
 
 # Global (Personal) Skills: learning
 skg https://github.com/psm8/ai/tree/main/skills/learning -s "ps-*"
@@ -82,7 +83,4 @@ skg psm8/ai -s ps-cv-tailor
 skg psm8/ai -s ps-simple-short-analogy
 skg psm8/ai -s ps-writing-in-polish
 
-# Local (Repository) Skills
-
-skl psm8/ai -s rs-onboarding-pages-docs
 ```

@@ -38,7 +38,7 @@ ps-contribution-package `
 ps-github-issue-lifecycle `
 ps-writing-in-polish `
 ps-simple-short-analogy `
-rs-onboarding-pages-docs
+ps-walkthrough
 
 npx skills add psm8/solid-skills -a opencode -y -s ps-solid
 ```
