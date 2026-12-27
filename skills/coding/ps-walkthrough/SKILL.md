@@ -26,6 +26,7 @@ A ticket that changes a story updates its scene in the same pull request.
 ## Film
 
 - A page is filmed as it is. For a service, show the live output in a terminal-style page and film that: the command, the expected and the actual result, and the input when it is a picture. Print only what the application returned.
+- An Android app is driven and filmed on an emulator: read [`ANDROID.md`](ANDROID.md) before writing or running its scenes.
 - Voice and language are the application's own setting; the default is English, Microsoft Zira. Speak all scenes first, then hold each scene at least as long as its speech.
 - Aim for under a minute per clip.
 - A failed scene ends the run with an error and leaves no video.
