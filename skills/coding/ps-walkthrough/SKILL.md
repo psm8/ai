@@ -1,6 +1,6 @@
 ---
 name: ps-walkthrough
-description: Performs finished work as scenes on the packaged application, checks each result and films it, so one script is both the acceptance check and the user's video. Use before an OpenSpec change is archived, when a ticket changes behaviour visible from outside, or when the user asks for a walkthrough, tutorial or onboarding video.
+description: Performs finished work as scenes on the packaged application, checks each result and films it, so one script is both the acceptance check and the user's video. Use when finished work is ready for acceptance, when a change alters behaviour visible from outside, or when the user asks for a walkthrough, tutorial or onboarding video.
 ---
 
 # ps-walkthrough
@@ -8,7 +8,7 @@ description: Performs finished work as scenes on the packaged application, check
 A **scene** is one user task, or one step of it: what is said, a real action on the packaged application, and a check of the result. The same scene runs with or without the camera.
 
 - **Check run**: all scenes, no camera. Runs in CI on every pull request.
-- **Film run**: the new and changed scenes, with camera, captions and voice. Runs before archive.
+- **Film run**: the new and changed scenes, with camera, captions and voice. Runs at acceptance.
 
 Scenes, fakes and the runner live in the application's repo, in `walkthroughs/`. Read its README and an existing scene first, and extend that runner. With no runner yet, build the smallest one its scenes need, in Node with Playwright.
 
@@ -32,16 +32,16 @@ A ticket that changes a story updates its scene in the same pull request.
 - A failed scene ends the run with an error and leaves no video.
 - Look at a frame of every scene: text readable, nothing cut off, no secret on screen.
 
-## Before archive
+## Acceptance
 
-1. **Match**: list every story in the change's deltas next to its scene or its named test. Done when no story is without one.
+1. **Match**: list every story the change adds or changes next to its scene or its named test. Done when no story is without one.
 2. **Check run** on the change branch, from a fresh package. Done when every scene passes.
 3. **Red once** for each new or changed scene that has no recorded break yet.
 4. **Film run** for the new and changed scenes. A change with none needs no film.
 5. **Publish** the clips (below), and remove or replace clips that show a flow as it no longer is.
 6. **Record** in the change PR: the commit, the table from step 1, the breaks, and the links to the clips.
 
-Archive continues only when all six are done. If the user overrides a stop, write their reason in the change PR.
+The change is accepted only when all six are done. If the user overrides a stop, write their reason in the change PR.
 
 **A scene finds a bug**: when the application contradicts the spec, fix it in a pull request to the change branch, with a failing test first, and go back to step 2 after it is merged. When the spec itself looks wrong, or the fix needs a design decision, stop and report.
 

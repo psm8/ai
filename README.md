@@ -33,7 +33,7 @@ Agent skills (Claude Code, GitHub Copilot, Factory Droid), grouped in `skills/<g
 - **ps-contribution-critique** — Advisory, local-only critique of finished implementations against repo conventions, minimal integration, simplification, and historic-language cleanup.
 - **ps-contribution-package** — Packages an approved critique into local-only issue drafts and a first-time-maintainer PR description without creating remote artifacts.
 - **ps-github-issue-lifecycle** — Manages a GitHub issue from triage to close using Issues, Projects V2, PR linkage, and safe close or reopen decisions.
-- **ps-walkthrough** — Performs finished work as scenes on the packaged application, checks each result and films it with captions and voice: acceptance check and user video from one script, run before an OpenSpec change is archived.
+- **ps-walkthrough** — Performs finished work as scenes on the packaged application, checks each result and films it with captions and voice: acceptance check and user video from one script.
 
 `writing/` — Writing: messages, decisions and CVs.
 - **ps-communicate-a-decision** — Writes a short decision message (ADR, team or business note, chat summary): the decision, the options with the reason each lost or won, and the consequences, cut to what the reader would miss.
