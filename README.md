@@ -16,6 +16,11 @@ Git hooks for automation.
 
 Configured via `git config core.hooksPath .githooks`.
 
+### `claude-hooks/`
+Claude Code hooks, installed by copying them to `~/.claude/hooks/`.
+
+- **core-first** — A reply-shape reminder plus a Stop-hook judge that has replies put the answer first and the extras below a divider.
+
 ### `skills/`
 Agent skills (Claude Code, GitHub Copilot, Factory Droid), grouped in `skills/<group>/<name>/`. Install one skill with `npx skills add psm8/ai --skill <name>`, or a whole group with `npx skills add https://github.com/psm8/ai/tree/main/skills/<group>`.
 
