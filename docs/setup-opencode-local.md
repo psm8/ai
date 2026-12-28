@@ -34,6 +34,7 @@ npx skills add ccheney/robust-skills -a opencode -y -s clean-ddd-hexagonal
 npx skills add psm8/ai -a opencode -y -s ps-anti-ai-slop-code-review `
 ps-contribution-critique `
 ps-autoloop `
+ps-break-it `
 ps-contribution-package `
 ps-github-issue-lifecycle `
 ps-writing-in-polish `
