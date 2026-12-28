@@ -65,6 +65,7 @@ skg https://github.com/psm8/ai/tree/main/skills/coding -s "ps-*"
 skg psm8/ai -s ps-anti-ai-slop-code-review
 skg psm8/ai -s ps-autoloop
 skg psm8/ai -s ps-backend-benchmark
+skg psm8/ai -s ps-break-it
 skg psm8/ai -s ps-contribution-critique
 skg psm8/ai -s ps-contribution-package
 skg psm8/ai -s ps-github-issue-lifecycle

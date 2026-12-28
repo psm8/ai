@@ -28,8 +28,9 @@ Agent skills (Claude Code, GitHub Copilot, Factory Droid), grouped in `skills/<g
 
 `coding/` — Coding: review, delivery, benchmarks and issues.
 - **ps-anti-ai-slop-code-review** — Multi-skill backend code review (contribution critique, SOLID, anti-slop detection) of an MR or local diff for merge-readiness and AI-slop removal. Read-only; outputs a detailed report and a paste-ready sum-up.
-- **ps-autoloop** — Works through the ready tickets of an OpenSpec change (or an issue filter) as stacked PRs, each gated by `code-review` plus `ps-anti-ai-slop-code-review`. User-invoked.
+- **ps-autoloop** — Works through the ready tickets of an OpenSpec change (or an issue filter) as stacked PRs, each gated by `code-review`, `ps-anti-ai-slop-code-review` and `ps-break-it`. User-invoked.
 - **ps-backend-benchmark** — Benchmarks backend services under realistic load: 1× model, load ladder, resilience, CPU attribution and a report built from recorded rows.
+- **ps-break-it** — Breaks finished code on purpose and feeds it wrong entries, has a fresh agent check the results, and tells the owner what to decide, what to read and what is proven.
 - **ps-contribution-critique** — Advisory, local-only critique of finished implementations against repo conventions, minimal integration, simplification, and historic-language cleanup.
 - **ps-contribution-package** — Packages an approved critique into local-only issue drafts and a first-time-maintainer PR description without creating remote artifacts.
 - **ps-github-issue-lifecycle** — Manages a GitHub issue from triage to close using Issues, Projects V2, PR linkage, and safe close or reopen decisions.
