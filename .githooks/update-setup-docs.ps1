@@ -27,8 +27,8 @@ function ExtractSkillDependencies {
         if ($frontmatter -match 'description:\s*(.+?)(?=\n\w+:|$)') {
             $description = $matches[1] -replace '^["'']|["'']$'
             
-            # Find ps-* and rs-* references in description
-            $skillPattern = '(?:ps-[a-z0-9\-]+|rs-[a-z0-9\-]+)'
+            # Find ps-* references in description
+            $skillPattern = 'ps-[a-z0-9\-]+'
             $refs = [regex]::Matches($description, $skillPattern)
             foreach ($match in $refs) {
                 $ref = $match.Value
@@ -43,11 +43,11 @@ function ExtractSkillDependencies {
     # Also scan the body for skill references in code blocks and mentions
     if ($content -match '(?s)---\s*\n.*?\n---\s*\n(.+)') {
         $body = $matches[1]
-        $skillPattern = '`(ps-[a-z0-9\-]+|rs-[a-z0-9\-]+)`|(?:use|Use)\s+(?:the\s+)?(ps-[a-z0-9\-]+|rs-[a-z0-9\-]+)'
+        $skillPattern = '`(ps-[a-z0-9\-]+)`|(?:use|Use)\s+(?:the\s+)?(ps-[a-z0-9\-]+)'
         $refs = [regex]::Matches($body, $skillPattern)
         foreach ($match in $refs) {
-            # Group 1 has backtick refs, groups 2-3 have use-based refs
-            $ref = if ($match.Groups[1].Value) { $match.Groups[1].Value } else { $match.Groups[2].Value -or $match.Groups[3].Value }
+            # Group 1 has backtick refs, group 2 has use-based refs
+            $ref = if ($match.Groups[1].Value) { $match.Groups[1].Value } else { $match.Groups[2].Value }
             if ($ref -and $ref -ne $SkillName -and $dependencies -notcontains $ref) {
                 $dependencies += $ref
             }
@@ -55,16 +55,6 @@ function ExtractSkillDependencies {
     }
     
     return $dependencies | Select-Object -Unique
-}
-
-function GetSkillScope {
-    param([string]$SkillName)
-    if ($SkillName -like "ps-*") {
-        return "global"
-    } elseif ($SkillName -like "rs-*") {
-        return "local"
-    }
-    return "local"  # default to local for unknown prefixes
 }
 
 $skillsDir = Join-Path $RepoRoot "skills"
@@ -79,7 +69,6 @@ function AddSkill {
             name = $parsed.name
             group = $Group
             dependencies = ExtractSkillDependencies $skillFile $parsed.name
-            scope = GetSkillScope $parsed.name
         }
     }
 }
@@ -96,35 +85,25 @@ if (Test-Path $skillsDir) {
 if ($localSkills.Count -eq 0) { exit 0 }
 
 $installLines = @()
-$groups = @($localSkills | Where-Object { $_.scope -eq "global" } | ForEach-Object { $_.group } | Sort-Object -Unique)
+$groups = @($localSkills | ForEach-Object { $_.group } | Sort-Object -Unique)
 
-# Global (personal) skills: per group, one line for the whole group, then one line per skill.
+# Per group: one line for the whole group, then one line per skill.
 foreach ($group in $groups) {
-    $members = @($localSkills | Where-Object { $_.scope -eq "global" -and $_.group -eq $group } | Sort-Object name)
+    $members = @($localSkills | Where-Object { $_.group -eq $group } | Sort-Object name)
     if ($group) {
-        $installLines += "# Global (Personal) Skills: $group"
+        $installLines += "# $group"
         $installLines += "skg https://github.com/psm8/ai/tree/main/skills/$group -s `"ps-*`""
-    } else {
-        $installLines += "# Global (Personal) Skills"
     }
     $outside = @()
     foreach ($skill in $members) {
         $installLines += "skg psm8/ai -s $($skill.name)"
         foreach ($dep in $skill.dependencies) {
-            $depSkill = $localSkills | Where-Object { $_.name -eq $dep -and $_.scope -eq "global" -and $_.group -ne $group }
+            $depSkill = $localSkills | Where-Object { $_.name -eq $dep -and $_.group -ne $group }
             if ($depSkill -and $outside -notcontains $dep) { $outside += $dep }
         }
     }
     foreach ($dep in $outside) { $installLines += "skg psm8/ai -s $dep  # (dependency)" }
     $installLines += ""
-}
-
-# Local (repo) skills section
-$localOnlySkills = @($localSkills | Where-Object { $_.scope -eq "local" } | Sort-Object name)
-if ($localOnlySkills.Count -gt 0) {
-    $installLines += "# Local (Repository) Skills"
-    $installLines += ""
-    foreach ($skill in $localOnlySkills) { $installLines += "skl psm8/ai -s $($skill.name)" }
 }
 
 $installSection = "`n#### This Repository`n`nSkills developed in this repository:`n``````bash`n"
