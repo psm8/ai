@@ -239,6 +239,7 @@ async function login(clientFile, repos) {
   }
   server.on('request', async (request, response) => {
     const { pathname, searchParams } = new URL(request.url, redirect_uri)
+    if (pathname === '/login') return response.writeHead(302, { location: question }).end()
     const isOurs = searchParams.get('state') === state && (pathname === '/' || tokens)
     if (!pages[pathname] || !isOurs) return response.writeHead(404).end()
     response.setHeader('content-type', 'text/html; charset=utf-8')
@@ -250,7 +251,7 @@ async function login(clientFile, repos) {
     }
   })
 
-  const question = `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
+  const question = `https://accounts.google.com/o/oauth2/v2/auth?${encoded({
     client_id,
     redirect_uri,
     response_type: 'code',
@@ -262,8 +263,10 @@ async function login(clientFile, repos) {
     access_type: 'offline',
     prompt: 'consent select_account',
   })}`
-  console.log(`Choose the account of the films in the browser. If no page opens:\n${question}`)
-  openBrowser(question)
+  // Short, so that it can be pasted into a window where the account of the films is signed in.
+  const page = `${redirect_uri}/login`
+  console.log(`Choose the account of the films in the browser. If no page opens, open ${page}`)
+  openBrowser(page)
   try {
     await finished
   } finally {
@@ -272,6 +275,9 @@ async function login(clientFile, repos) {
   }
   console.log(`${SECRET} is saved in ${repos.join(', ')}`)
 }
+
+/** With %20 for a space. */
+const encoded = (parameters) => String(new URLSearchParams(parameters)).replaceAll('+', '%20')
 
 const escape = (text) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`)
 
