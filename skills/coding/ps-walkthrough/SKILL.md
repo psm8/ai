@@ -43,7 +43,7 @@ A ticket that changes a story updates its scene in the same pull request.
 
 The change is accepted only when all six are done. If the user overrides a stop, write their reason in the change PR.
 
-**A scene finds a bug**: when the application contradicts the spec, fix it in a pull request to the change branch, with a failing test first, and go back to step 2 after it is merged. When the spec itself looks wrong, or the fix needs a design decision, stop and report.
+**A scene finds a bug**: when the application contradicts the spec, fix it in a pull request to the change branch, with a failing test first. Then stop and give the user the link: they review and merge it, unless they told you to merge this fix yourself. Go back to step 2 after the merge. When the spec itself looks wrong, or the fix needs a design decision, stop and report.
 
 ## Publish
 
