@@ -6,6 +6,7 @@
 - **New version**: YouTube cannot replace a video. The new one takes the old one's place in the playlists. The old one keeps its link, is titled "[Outdated]" and links to the new one.
 - **Who can watch**: `unlisted` for a public repo, `private` for a private one. Private films open only for the account of the channel, so the user signs in to it on the TV.
 - **Format**: 16:9. YouTube shows an upright film of up to 3 minutes as a Short, so put a phone's picture into a wide frame.
+- **Upload limit**: a new channel took 10 videos on its first day. The script then stops; start it again the next day, and it skips what is there from the same commit. YouTube says that verifying the identity (Studio, Settings, Channel, Feature eligibility) can raise the limit.
 
 ## Publish
 
@@ -21,10 +22,10 @@ The summary of the run has the links for the change PR. When a flow is gone, sta
 
 ## Set up
 
-Once per channel, by the user, signed in to Google as the account of the films. Use an account made only for them: the login can manage its whole channel, also delete videos.
+Once per channel, by the user, signed in to Google as the account of the films. Use an account made only for them: the login can manage its whole channel, also delete videos. Use a private browser window with only this account: an app made by another account ends in the error `client_user_mismatch`.
 
 1. Open youtube.com and create the channel.
-2. Open https://console.cloud.google.com/auth/overview/personal, accept the terms, and create a project and an OAuth client of the type **Desktop app**. "Personal" means that only this account can use it; Google then neither reviews it nor ends the login after 7 days. Download the client's JSON file.
+2. Open https://console.cloud.google.com/auth/overview/personal, accept the terms, and create a project and an OAuth client of the type **Desktop app**, without the box for an AI-powered agent. "Personal" means that only this account can use it; Google then neither reviews it nor ends the login after 7 days. Download the client's JSON file.
 3. Open https://console.cloud.google.com/apis/library/youtube.googleapis.com, choose the same project, press **Enable**.
 4. Run the login with every repo that films. It opens the browser, shows the name of the channel and asks before it saves anything:
 

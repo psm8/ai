@@ -7,7 +7,7 @@ import { after, afterEach, before, beforeEach, test } from "node:test";
 import { publish, readClips, remove, YouTube } from "../../skills/coding/ps-walkthrough/youtube.mjs";
 
 // A small YouTube: videos, playlists and their items, two items to a page.
-let videos, playlists, items, forcedVisibility, isPlaylistNew, server, youtube, folder;
+let videos, playlists, items, forcedVisibility, isPlaylistNew, uploadLimit, server, youtube, folder;
 const REPO = "owner/app";
 
 const handlers = {
@@ -54,6 +54,7 @@ before(async () => {
     const chunks = await request.toArray();
     const text = Buffer.concat(chunks).toString();
     if (url.pathname === "/upload/youtube/v3/videos") {
+      if (videos.length >= uploadLimit) return response.writeHead(400).end('{"reason": "uploadLimitExceeded"}');
       videos.push({ id: `video${videos.length + 1}`, ...JSON.parse(text) });
       return response.setHeader("location", `http://localhost:${server.address().port}/film`).end();
     }
@@ -74,7 +75,7 @@ before(async () => {
 after(() => server.close());
 
 beforeEach(() => {
-  [videos, playlists, items, forcedVisibility, isPlaylistNew] = [[], [], {}, undefined, false];
+  [videos, playlists, items, forcedVisibility, isPlaylistNew, uploadLimit] = [[], [], {}, undefined, false, Infinity];
   folder = mkdtempSync(join(tmpdir(), "clips-"));
 });
 afterEach(() => rmSync(folder, { recursive: true, force: true }));
@@ -126,6 +127,19 @@ test("a playlist YouTube does not know yet is tried again", async () => {
   isPlaylistNew = true;
   await go(["a"]);
   assert.deepEqual(filmsIn("app"), ["video1"]);
+});
+
+test("a run stopped by the upload limit goes on where it stopped", async () => {
+  uploadLimit = 1;
+  await assert.rejects(go(["a", "b"], { change: "goal", commit: "c1" }), /limit of today/);
+  uploadLimit = Infinity;
+  await go(["a", "b"], { change: "goal", commit: "c1" });
+  assert.deepEqual(videos.map(({ film }) => film), ["film of a", "film of b"]);
+  assert.deepEqual(filmsIn("app: goal"), ["video1", "video2"]);
+  await go(["a"], { change: "other", commit: "c1" });
+  assert.deepEqual(filmsIn("app: other"), ["video3"]);
+  await go(["a"], { commit: "c2" });
+  assert.deepEqual(filmsIn("app"), ["video4", "video2"]);
 });
 
 test("a removed clip leaves all playlists and is marked", async () => {

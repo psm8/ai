@@ -112,7 +112,11 @@ export class YouTube {
         body: JSON.stringify(about),
       },
     )
-    if (!start.ok) throw new Error(`YouTube refused ${file}: ${start.status} ${await start.text()}`)
+    if (!start.ok) {
+      const text = await start.text()
+      if (text.includes('uploadLimitExceeded')) throw new Error('The channel has reached its upload limit of today. Run the same again tomorrow: what is there already is skipped.')
+      throw new Error(`YouTube refused ${file}: ${start.status} ${text}`)
+    }
     const answer = await fetch(start.headers.get('location'), { method: 'PUT', headers: { 'content-type': 'video/mp4' }, body: film })
     if (!answer.ok) throw new Error(`YouTube refused ${file}: ${answer.status} ${await answer.text()}`)
     const video = await answer.json()
@@ -141,7 +145,8 @@ const playlistLink = ({ id }) => `https://www.youtube.com/playlist?list=${id}`
 
 /**
  * Every clip is in the playlist of the application, which is its user guide, and in the one of the change, which is for
- * the review. A new video takes the place of the one before in both.
+ * the review. A new video takes the place of the one before in both. A clip that is there from the same commit is skipped,
+ * so a run that stopped can be started again.
  */
 export async function publish(youtube, { clips, repo, app = repo.split('/')[1], change, visibility, commit, log = console.log }) {
   const playlists = await youtube.playlists()
@@ -154,7 +159,12 @@ export async function publish(youtube, { clips, repo, app = repo.split('/')[1], 
   }
   for (const { name, title, description, file } of clips) {
     const line = mark(repo, name)
-    const text = [clean(description), commit && `Filmed on commit ${commit}.`, line].filter(Boolean).join('\n\n')
+    const origin = commit && `Filmed on commit ${commit}.`
+    if (origin && targets.every(({ items }) => items.some((item) => has(item, line) && has(item, origin)))) {
+      log(`- ${title}: is there already`)
+      continue
+    }
+    const text = [clean(description), origin, line].filter(Boolean).join('\n\n')
     const video = await youtube.upload(file, { title: `${title} | ${app}`, description: text, visibility })
     const old = new Set()
     for (const { playlist, items } of targets) {
