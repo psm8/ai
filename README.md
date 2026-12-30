@@ -46,8 +46,9 @@ Agent skills (Claude Code, GitHub Copilot, Factory Droid), grouped in `skills/<g
 - **ps-create-interactive-lesson** — Creates one self-contained interactive HTML lesson on a programming topic for senior interview prep.
 - **ps-expert-panel** — Top-5 debate on an open question: Claude's list, the user's list, then a blind Haiku/Sonnet/Opus panel scores the merged items. User-invoked.
 
-`agent-meta/` — Agent meta: tooling radar, memory, tilt and skill tuning.
+`agent-meta/` — Agent meta: tooling radar, disk cleanup, memory, tilt and skill tuning.
 - **ps-ai-radar** — Personal AI-tooling radar: what is rising or fading in the last 3 months, sorted into try / skip / replace / keep against what the user already runs. User-invoked.
+- **ps-disk-cleanup** — Frees disk space by measuring, asking, then deleting one item at a time; includes a read-only disk scanner and a Maven repository cleaner.
 - **ps-rage-driven-development** — Turns user tilt (rage, sarcasm, a correction repeated) into the fix for the failure behind it: a remedy table mined from real sessions, plus a `tilt-detect.js` UserPromptSubmit hook that flags loud tilt.
 - **ps-tune-skill** — Tunes a skill on the user's real texts: train/test split, blind-ranked variants, the current skill kept unless one clearly wins. User-invoked.
 - **ps-why** — Asks Hindsight memory why something in the current repo is the way it is, then checks every commit, merge and file claim in the answer against git. User-invoked.

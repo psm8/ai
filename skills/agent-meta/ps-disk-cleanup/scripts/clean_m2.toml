@@ -1,0 +1,7 @@
+# A version is deleted when nothing has read or downloaded it for this long.
+unused_days = 14
+# The newest patch of each minor version gets longer.
+unused_days_newest = 30
+# Group filters, with * as wildcard. An empty "only" means every group.
+only = []
+skip = []
