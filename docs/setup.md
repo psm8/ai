@@ -53,6 +53,7 @@ Skills developed in this repository:
 # agent-meta
 skg https://github.com/psm8/ai/tree/main/skills/agent-meta -s "ps-*"
 skg psm8/ai -s ps-ai-radar
+skg psm8/ai -s ps-disk-cleanup
 skg psm8/ai -s ps-rage-driven-development
 skg psm8/ai -s ps-tune-skill
 skg psm8/ai -s ps-why
