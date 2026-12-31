@@ -6,7 +6,7 @@
 - **New version**: YouTube cannot replace a video. The new one takes the old one's place in the playlists. The old one keeps its link, is titled "[Outdated]" and links to the new one.
 - **Who can watch**: `unlisted` for a public repo, `private` for a private one. Private films open only for the account of the channel, so the user signs in to it on the TV.
 - **Format**: 16:9. YouTube shows an upright film of up to 3 minutes as a Short, so put a phone's picture into a wide frame.
-- **Upload limit**: a new channel took 10 videos on its first day. The script then stops; start it again the next day, and it skips what is there from the same commit. YouTube says that verifying the identity (Studio, Settings, Channel, Feature eligibility) can raise the limit.
+- **Upload limit**: YouTube limits the uploads of a channel per day and publishes no number. A new channel took 10. Advanced features (Studio, Settings, Channel, Feature eligibility) can raise it. A run stopped by the limit goes on by itself: `film-retry.yml` starts its publishing again after 24 hours and skips what is there. The clips are kept for 7 days; after that, start the film workflow again.
 
 ## Publish
 
@@ -16,7 +16,9 @@ A workflow in the application's repo films on GitHub and then runs `youtube.mjs 
 gh workflow run film.yml --ref <branch> -f change=<name> -f clips="<clip> <clip>"
 ```
 
-The summary of the run has the links for the change PR. When a flow is gone, start the workflow with `remove="<clip>"`. GitHub starts a workflow by hand only when it is also on the default branch.
+The summary of the run has the links for the change PR. When a flow is gone, start the workflow with `remove="<clip>"`. GitHub starts a workflow by hand or by the clock only when it is also on the default branch.
+
+`film-retry.yml` runs `film-retry.mjs`. It switches itself off when no run waits, and a stopped film run switches it on, so "disabled" in the list of workflows is its normal state.
 
 `walkthroughs/publish.json` has the settings: `{ "to": "youtube", "app": "<name of the application>" }`.
 

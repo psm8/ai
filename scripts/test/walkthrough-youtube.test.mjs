@@ -142,6 +142,17 @@ test("a run stopped by the upload limit goes on where it stopped", async () => {
   assert.deepEqual(filmsIn("app"), ["video4", "video2"]);
 });
 
+test("a run started again late leaves a newer film in place", async () => {
+  uploadLimit = 1;
+  await assert.rejects(go(["a", "b"], { commit: "c1", run: 9 }), { exitCode: 75 });
+  uploadLimit = Infinity;
+  await go(["b"], { commit: "c2", run: 10 });
+  await go(["a", "b", "c"], { commit: "c1", run: 9 });
+  assert.deepEqual(videos.map(({ film }) => film), ["film of a", "film of b", "film of c"]);
+  await go(["b"], { commit: "c3", run: 11 });
+  assert.deepEqual(filmsIn("app"), ["video1", "video4", "video3"]);
+});
+
 test("a removed clip leaves all playlists and is marked", async () => {
   await go(["a", "b"], { change: "goal" });
   await remove(youtube, { names: ["a"], repo: REPO, log: () => {} });

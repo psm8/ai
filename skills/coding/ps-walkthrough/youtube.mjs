@@ -2,6 +2,7 @@
 //
 //   node youtube.mjs login --client <file.json> --repo <owner/name> [--repo ...]
 //   node youtube.mjs publish <folder> --repo <owner/name> --visibility <private|unlisted> [--app <name>] [--change <name>]
+//        [--commit <sha>] [--run <number>]       exit code 75: stopped by the upload limit, start it again tomorrow
 //   node youtube.mjs remove <clip ...> --repo <owner/name>
 //
 // <folder> has <clip>.mp4 and <clip>.json ({"title": ..., "description": ...}) for each clip.
@@ -18,6 +19,7 @@ const SECRET = 'YOUTUBE_CREDENTIALS'
 const SCOPE = 'https://www.googleapis.com/auth/youtube'
 const OUTDATED = '[Outdated] '
 const MAX_TITLE = 100
+const TRY_LATER = 75
 const SCIENCE_AND_TECHNOLOGY = '28'
 
 // ---- Clips
@@ -37,6 +39,10 @@ export function readClips(folder) {
 /** The last line of a description. It finds the video or playlist again, whatever its title is by then. */
 const mark = (repo, what) => `walkthrough:${repo}/${what}`
 const has = (item, line) => (item.snippet.description ?? '').split('\n').includes(line)
+const filmed = ({ snippet }) => {
+  const [, commit, run = 0] = /^Filmed on commit (\w+)(?:, run (\d+))?\.$/m.exec(snippet.description ?? '') ?? []
+  return { commit, run: Number(run) }
+}
 /** YouTube refuses < and > in texts. */
 const clean = (text) => text.replaceAll('<', '‹').replaceAll('>', '›')
 const titled = (text) => clean(text).slice(0, MAX_TITLE)
@@ -114,7 +120,10 @@ export class YouTube {
     )
     if (!start.ok) {
       const text = await start.text()
-      if (text.includes('uploadLimitExceeded')) throw new Error('The channel has reached its upload limit of today. Run the same again tomorrow: what is there already is skipped.')
+      if (text.includes('uploadLimitExceeded')) {
+        const error = new Error('The channel has reached its upload limit of today. Run the same again tomorrow: what is there already is skipped.')
+        throw Object.assign(error, { exitCode: TRY_LATER })
+      }
       throw new Error(`YouTube refused ${file}: ${start.status} ${text}`)
     }
     const answer = await fetch(start.headers.get('location'), { method: 'PUT', headers: { 'content-type': 'video/mp4' }, body: film })
@@ -146,9 +155,9 @@ const playlistLink = ({ id }) => `https://www.youtube.com/playlist?list=${id}`
 /**
  * Every clip is in the playlist of the application, which is its user guide, and in the one of the change, which is for
  * the review. A new video takes the place of the one before in both. A clip that is there from the same commit is skipped,
- * so a run that stopped can be started again.
+ * so a run that stopped can be started again. By then a later run may have filmed the clip again: the newer film stays.
  */
-export async function publish(youtube, { clips, repo, app = repo.split('/')[1], change, visibility, commit, log = console.log }) {
+export async function publish(youtube, { clips, repo, app = repo.split('/')[1], change, visibility, commit, run, log = console.log }) {
   const playlists = await youtube.playlists()
   const wanted = [{ title: app, line: mark(repo, 'guide') }]
   if (change) wanted.push({ title: `${app}: ${change}`, line: mark(repo, `change/${change}`) })
@@ -159,8 +168,13 @@ export async function publish(youtube, { clips, repo, app = repo.split('/')[1], 
   }
   for (const { name, title, description, file } of clips) {
     const line = mark(repo, name)
-    const origin = commit && `Filmed on commit ${commit}.`
-    if (origin && targets.every(({ items }) => items.some((item) => has(item, line) && has(item, origin)))) {
+    const origin = commit && `Filmed on commit ${commit}${run ? `, run ${run}` : ''}.`
+    const isNewer = (item) => has(item, line) && filmed(item).run > run
+    if (run && targets.some(({ items }) => items.some(isNewer))) {
+      log(`- ${title}: a newer film is there`)
+      continue
+    }
+    if (commit && targets.every(({ items }) => items.some((item) => has(item, line) && filmed(item).commit === commit))) {
       log(`- ${title}: is there already`)
       continue
     }
@@ -309,14 +323,15 @@ async function main() {
       change: { type: 'string' },
       visibility: { type: 'string' },
       commit: { type: 'string' },
+      run: { type: 'string' },
     },
   })
   const [command, ...rest] = positionals
-  const { client, repo: repos, app, change, visibility, commit } = values
+  const { client, repo: repos, app, change, visibility, commit, run } = values
   if (command === 'login' && client && repos.length) return login(client, repos)
   if (command === 'publish' && rest.length === 1 && repos.length === 1 && ['private', 'unlisted'].includes(visibility)) {
     const clips = readClips(rest[0])
-    return publish(await connect(), { clips, repo: repos[0], app: app || undefined, change, visibility, commit })
+    return publish(await connect(), { clips, repo: repos[0], app: app || undefined, change, visibility, commit, run: Number(run ?? 0) })
   }
   if (command === 'remove' && rest.length && repos.length === 1) return remove(await connect(), { names: rest, repo: repos[0] })
   throw new Error('usage: the first lines of youtube.mjs')
@@ -325,6 +340,6 @@ async function main() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     console.error(error.message)
-    process.exitCode = 1
+    process.exitCode = error.exitCode ?? 1
   })
 }
